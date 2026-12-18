@@ -848,44 +848,58 @@ body::before {
 }
 /* ─── Aviso: atendimento é pelo aplicativo ──────────────── */
 /* Cores fixas (não dependem do tema) para manter o contraste
-   igual no modo claro e escuro. Troca de cor a cada 0,8s —
-   abaixo do limite de 3 piscadas/s (WCAG 2.3.1). */
+   igual no modo claro e escuro. Troca seca de cor a cada 0,35s
+   (≈1,4 piscada/s, já que uma "piscada" é um par de trocas) —
+   abaixo do limite de 3 piscadas/s da WCAG 2.3.1. Não reduzir
+   o tempo por cor para menos de 0,3s. */
 
 .app-alert {
   margin: 0 0.25rem 1.75rem;
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
-  border: 3px solid currentColor;
+  border: 4px solid currentColor;
   text-align: center;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   animation:
-    appAlertColors 2.4s linear infinite,
-    appAlertPulse 1.2s ease-in-out infinite alternate;
-  will-change: transform;
+    appAlertColors 1.05s steps(1, end) infinite,
+    appAlertShake 0.35s ease-in-out infinite alternate;
+  will-change: transform, background-color, box-shadow;
 }
 
 .app-alert-text {
   font-family: var(--font-display);
-  font-size: 1.02rem;
-  font-weight: 700;
+  font-size: 1.08rem;
+  font-weight: 800;
   line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 
+/* 3 cores × 0,35s = ciclo de 1,05s, troca instantânea (sem fade) */
 @keyframes appAlertColors {
-  0%, 30%   { background: #e54560; color: #ffffff; }
-  33%, 63%  { background: #fbbf24; color: #1c1230; }
-  66%, 96%  { background: #491e9c; color: #ffffff; }
-  100%      { background: #e54560; color: #ffffff; }
+  0% {
+    background: #e54560; color: #ffffff;
+    box-shadow: 0 0 0 4px #fbbf24, 0 0 32px 6px rgba(229, 69, 96, 0.75);
+  }
+  33.333% {
+    background: #fbbf24; color: #1c1230;
+    box-shadow: 0 0 0 4px #491e9c, 0 0 32px 6px rgba(251, 191, 36, 0.75);
+  }
+  66.666% {
+    background: #491e9c; color: #ffffff;
+    box-shadow: 0 0 0 4px #e54560, 0 0 32px 6px rgba(130, 87, 230, 0.8);
+  }
 }
 
-@keyframes appAlertPulse {
-  from { transform: scale(0.96); }
-  to   { transform: scale(1.04); }
+/* Pulso + tremida, no mesmo ritmo das cores */
+@keyframes appAlertShake {
+  from { transform: scale(0.96) rotate(-1deg); }
+  to   { transform: scale(1.05) rotate(1deg); }
 }
 
+/* Quem pede menos movimento no sistema: sem piscar nem tremer,
+   só uma troca lenta de cor */
 @media (prefers-reduced-motion: reduce) {
   .app-alert {
-    animation: appAlertColors 4.8s linear infinite;
+    animation: appAlertColors 4.8s steps(1, end) infinite;
   }
 }
 
